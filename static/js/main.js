@@ -234,10 +234,10 @@ async function loadStats() {
         const stats = await response.json();
 
         const statProjects = document.getElementById('stat-projects');
-        if (statProjects) statProjects.textContent = `${stats.projects_count}+`;
+        if (statProjects) statProjects.textContent = `${stats.projects_count || 1}+`;
 
         const statSkills = document.getElementById('stat-skills');
-        if (statSkills) statSkills.textContent = `${stats.skills_count}+`;
+        if (statSkills) statSkills.textContent = `${stats.skills_count || 8}+`;
 
         const statYears = document.getElementById('stat-years');
         if (statYears) statYears.textContent = stats.years_experience || '3+';
