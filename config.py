@@ -20,7 +20,7 @@ class Config:
         SQLALCHEMY_DATABASE_URI = database_url
     else:
         # Local SQLite fallback
-        SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.join(BASE_DIR, 'portfolio.db')}"
+        SQLALCHEMY_DATABASE_URI = f"sqlite:////tmp/portfolio.db"
     
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {
