@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Admin Portal | Akhila M</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%22100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Shared & Admin Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Admin specific enhancements */
+        .admin-header {
+            padding: 1.25rem 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .admin-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .admin-auth-card {
+            max-width: 480px;
+            margin: 5rem auto;
+            padding: 2.5rem;
+            text-align: center;
+        }
+        .admin-dashboard {
+            padding: 2rem 0 5rem;
+        }
+        .admin-tabs {
+            display: flex;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+        .admin-tab-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .admin-tab-btn:hover {
+            color: var(--text-color);
+            background: var(--card-bg-hover);
+        }
+        .admin-tab-btn.active {
+            color: #fff;
+            background: var(--primary);
+        }
+        .admin-tab-btn .badge {
+            background: var(--accent);
+            color: #fff;
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        .admin-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+        }
+        .admin-stat-card {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+        .admin-stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .message-card {
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+        .message-card.unread {
+            border-left-color: var(--primary);
+            background: rgba(99, 102, 241, 0.04);
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .message-sender {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+        .message-email {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-left: 0.5rem;
+        }
+        .message-date {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+        .message-subject {
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-bottom: 0.5rem;
+        }
+        .message-body {
+            color: var(--text-color);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+            background: rgba(0,0,0,0.15);
+            padding: 1rem;
+            border-radius: var(--radius-sm);
+        }
+        .message-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .admin-table th, .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .admin-table th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .admin-table tr:hover td {
+            background: var(--card-bg-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Glow -->
+    <div class="bg-glow bg-glow-1"></div>
+
+    <!-- Admin Navbar -->
+    <header class="admin-header">
+        <div class="container admin-nav">
+            <div class="nav-brand">
+                <a href="/" class="nav-brand" style="text-decoration: none;">
+                    <span class="brand-code">&lt;</span>
+                    <span class="brand-name">Akhila</span>
+                    <span class="brand-code">/&gt;</span>
+                </a>
+                <span style="margin-left: 0.75rem; font-size: 0.85rem; padding: 0.2rem 0.6rem; border-radius: 20px; background: rgba(99,102,241,0.2); color: var(--primary-light); font-weight: 600;">Admin Dashboard</span>
+            </div>
+
+            <div class="nav-actions">
+                <a href="/" class="btn btn-outline btn-sm">
+                    <i class="fas fa-arrow-left"></i> View Live Site
+                </a>
+                <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button id="logout-btn" class="btn btn-outline btn-sm" style="display: none;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Step 1: Authentication View -->
+        <section id="auth-section" class="admin-auth-card glass-card">
+            <div style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h2>Admin Authentication</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Enter your admin secret key to manage messages, projects, and site content.</p>
+
+            <form id="admin-login-form">
+                <div class="form-group" style="text-align: left;">
+                    <label for="admin-key-input">Admin Secret Key</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" id="admin-key-input" placeholder="Enter ADMIN_KEY" required value="portfolio-admin-secret-key">
+                    </div>
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.4rem;">Default: <code>portfolio-admin-secret-key</code> (configurable in .env)</small>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="login-btn">
+                    <i class="fas fa-unlock"></i> Authenticate & Enter
+                </button>
+            </form>
+            <div id="auth-status" style="margin-top: 1rem;"></div>
+        </section>
+
+        <!-- Step 2: Main Dashboard View (Hidden until authenticated) -->
+        <section id="dashboard-section" class="admin-dashboard" style="display: none;">
+            
+            <!-- Quick Stats -->
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card glass-card">
+                    <div class="admin-stat-icon"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h3 id="stat-total-messages">0</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Total Inquiries</p>
+                    </div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="admin-stat-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fas fa-envelope-open"></i></div>
+                    <div>
+                        <h3 id="stat-unread-messages">0</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Unread Inquiries</p>
+                    </div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="admin-stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fas fa-diagram-project"></i></div>
+                    <div>
+                        <h3 id="stat-total-projects">0</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Live Projects</p>
+                    </div>
+                </div>
+                <div class="admin-stat-card glass-card">
+                    <div class="admin-stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fas fa-layer-group"></i></div>
+                    <div>
+                        <h3 id="stat-total-skills">0</h3>
+                        <p style="color: var(--text-muted); font-size: 0.85rem;">Skills Listed</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="admin-tabs">
+                <button class="admin-tab-btn active" data-tab="messages">
+                    <i class="fas fa-inbox"></i> Inquiries <span class="badge" id="badge-unread">0</span>
+                </button>
+                <button class="admin-tab-btn" data-tab="projects">
+                    <i class="fas fa-folder-open"></i> Manage Projects
+                </button>
+                <button class="admin-tab-btn" data-tab="add-project">
+                    <i class="fas fa-plus-circle"></i> Add New Project
+                </button>
+                <button class="admin-tab-btn" data-tab="profile">
+                    <i class="fas fa-user-edit"></i> Edit Profile
+                </button>
+            </div>
+
+            <!-- Tab Content: Inquiries -->
+            <div id="tab-messages" class="admin-tab-pane">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Contact Form Inquiries</h2>
+                    <button class="btn btn-outline btn-sm" id="refresh-messages-btn"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <div id="messages-list-container">
+                    <div class="loading-state"><div class="spinner"></div><p>Loading inquiries...</p></div>
+                </div>
+            </div>
+
+            <!-- Tab Content: Manage Projects -->
+            <div id="tab-projects" class="admin-tab-pane" style="display: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2>Manage Portfolio Projects</h2>
+                    <button class="btn btn-primary btn-sm" onclick="switchAdminTab('add-project')"><i class="fas fa-plus"></i> New Project</button>
+                </div>
+                <div class="glass-card" style="overflow-x: auto;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Tags</th>
+                                <th>Featured</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="projects-table-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Tab Content: Add Project Form -->
+            <div id="tab-add-project" class="admin-tab-pane" style="display: none;">
+                <div class="glass-card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+                    <h2 id="project-form-title">Add New Portfolio Project</h2>
+                    <form id="create-project-form" style="margin-top: 1.5rem;">
+                        <input type="hidden" id="edit-project-id" value="">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="proj-title">Project Title *</label>
+                                <input type="text" id="proj-title" placeholder="e.g. CloudStore E-Commerce" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="proj-category">Category *</label>
+                                <select id="proj-category" class="input-select" style="width: 100%; padding: 0.85rem; border-radius: var(--radius-sm); background: var(--input-bg); border: 1px solid var(--border-color); color: var(--text-color);">
+                                    <option value="Full Stack">Full Stack</option>
+                                    <option value="Frontend">Frontend</option>
+                                    <option value="Backend">Backend</option>
+                                    <option value="AI & Data">AI & Data</option>
+                                    <option value="Mobile">Mobile</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proj-tags">Tech Stack Tags (Comma separated) *</label>
+                            <input type="text" id="proj-tags" placeholder="Python, Flask, PostgreSQL, React, Docker" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proj-short-desc">Short Summary (Shown in card) *</label>
+                            <input type="text" id="proj-short-desc" placeholder="Brief 1-2 sentence overview of the project" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="proj-full-desc">Full Project Description *</label>
+                            <textarea id="proj-full-desc" rows="4" placeholder="Detailed architectural description, features, challenges solved..." required></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="proj-github">GitHub Repository URL</label>
+                                <input type="url" id="proj-github" placeholder="https://github.com/username/project">
+                            </div>
+                            <div class="form-group">
+                                <label for="proj-live">Live Demo / Deployment URL</label>
+                                <input type="url" id="proj-live" placeholder="https://my-app.vercel.app">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="proj-image">Cover Image URL</label>
+                                <input type="url" id="proj-image" placeholder="https://images.unsplash.com/photo-...">
+                            </div>
+                            <div class="form-group" style="display: flex; align-items: center; gap: 1rem; margin-top: 1.8rem;">
+                                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                    <input type="checkbox" id="proj-featured" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                                    <span>Featured on Homepage</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                            <button type="submit" class="btn btn-primary" id="save-project-btn">
+                                <i class="fas fa-save"></i> Save Project
+                            </button>
+                            <button type="button" class="btn btn-outline" id="cancel-edit-btn" style="display: none;" onclick="resetProjectForm()">
+                                Cancel Edit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Tab Content: Edit Profile -->
+            <div id="tab-profile" class="admin-tab-pane" style="display: none;">
+                <div class="glass-card" style="max-width: 800px; margin: 0 auto; padding: 2rem;">
+                    <h2>Edit Profile Information</h2>
+                    <form id="edit-profile-form" style="margin-top: 1.5rem;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="prof-name">Full Name</label>
+                                <input type="text" id="prof-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-title">Professional Title</label>
+                                <input type="text" id="prof-title" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prof-tagline">Hero Tagline</label>
+                            <input type="text" id="prof-tagline">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prof-bio">Short Bio</label>
+                            <textarea id="prof-bio" rows="2"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="prof-about">About Me (Extended)</label>
+                            <textarea id="prof-about" rows="4"></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="prof-email">Email</label>
+                                <input type="email" id="prof-email">
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-location">Location</label>
+                                <input type="text" id="prof-location">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="prof-github">GitHub Profile URL</label>
+                                <input type="url" id="prof-github">
+                            </div>
+                            <div class="form-group">
+                                <label for="prof-linkedin">LinkedIn Profile URL</label>
+                                <input type="url" id="prof-linkedin">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">
+                            <i class="fas fa-user-check"></i> Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>
